@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-const supportsViewTimeline = () =>
+const HAS_VIEW_TIMELINE =
   typeof window !== 'undefined' &&
   typeof CSS !== 'undefined' &&
   typeof CSS.supports === 'function' &&
   CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+
+const PREFERS_MOTION =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 /**
  * Scroll-triggered container animation.
@@ -25,10 +30,7 @@ export default function ScrollReveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
-
-    if (supportsViewTimeline()) return undefined;
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (!el || HAS_VIEW_TIMELINE || !PREFERS_MOTION) {
       return undefined;
     }
 

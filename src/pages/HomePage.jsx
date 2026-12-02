@@ -54,8 +54,8 @@ export default function HomePage() {
       try {
         const [courseRes, latestRes, revisedRes] = await Promise.all([
           publicApi.getCourses(),
-          publicApi.getDatesheets({ limit: 4, sort: 'latest' }),
-          publicApi.getDatesheets({ limit: 4, revisedOnly: 'true', sort: 'revised' })
+          publicApi.getDatesheets({ limit: 4, sort: 'latest', includeFacets: 'false' }),
+          publicApi.getDatesheets({ limit: 4, revisedOnly: 'true', sort: 'revised', includeFacets: 'false' })
         ]);
         if (!active) return;
         setCourses(courseRes.courses || []);

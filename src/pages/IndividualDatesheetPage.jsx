@@ -245,6 +245,7 @@ export default function IndividualDatesheetPage() {
             <iframe
               title={`Official PDF preview for ${datesheet.title}`}
               src={inlinePdfUrl}
+              loading="lazy"
               className="h-[360px] w-full sm:h-[480px] lg:h-[580px]"
             />
           </div>

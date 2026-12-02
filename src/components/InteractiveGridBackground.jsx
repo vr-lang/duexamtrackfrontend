@@ -28,13 +28,16 @@ export default function InteractiveGridBackground() {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const activeCells = new Map();
     let rafId = 0;
+    let resizeRafId = 0;
     let colorCursor = 0;
     let lastCell = null;
+    let lastStampTime = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
+      resizeRafId = 0;
       width = window.innerWidth;
       height = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,6 +49,12 @@ export default function InteractiveGridBackground() {
     };
 
     resize();
+
+    const handleResize = () => {
+      if (!resizeRafId) {
+        resizeRafId = window.requestAnimationFrame(resize);
+      }
+    };
 
     const stampCell = (col, row, now, paletteIdx) => {
       const key = `${col}:${row}`;
@@ -114,11 +123,17 @@ export default function InteractiveGridBackground() {
       const row = Math.floor(docY / CELL_SIZE);
       const now = performance.now();
 
-      if (!lastCell || lastCell.col !== col || lastCell.row !== row) {
+      const sameCell = lastCell && lastCell.col === col && lastCell.row === row;
+      if (sameCell && now - lastStampTime < 48) {
+        return;
+      }
+      lastStampTime = now;
+
+      if (!sameCell) {
         colorCursor = (colorCursor + 1) % NEO_PALETTE.length;
       }
 
-      if (lastCell) {
+      if (lastCell && !sameCell) {
         const dc = col - lastCell.col;
         const dr = row - lastCell.row;
         const steps = Math.min(Math.max(Math.abs(dc), Math.abs(dr)), MAX_INTERPOLATION_STEPS);
@@ -151,17 +166,18 @@ export default function InteractiveGridBackground() {
       }
     };
 
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
 
     return () => {
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('mouseleave', handlePointerLeave);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
     };
   }, []);
 

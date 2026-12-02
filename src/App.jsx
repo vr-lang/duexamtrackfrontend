@@ -1,24 +1,29 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminAuthProvider } from './hooks/useAdminAuth';
 import PublicLayout from './layouts/PublicLayout';
-import AdminLayout from './layouts/AdminLayout';
-import AdminRoute from './admin/AdminRoute';
-
 import HomePage from './pages/HomePage';
-import AdmitCardUploadPage from './pages/AdmitCardUploadPage';
-import AdmitCardVerificationPage from './pages/AdmitCardVerificationPage';
-import PersonalizedTimetablePage from './pages/PersonalizedTimetablePage';
-import DatesheetLibraryPage from './pages/DatesheetLibraryPage';
-import IndividualDatesheetPage from './pages/IndividualDatesheetPage';
-import SearchResultsPage from './pages/SearchResultsPage';
 
-import AdminLoginPage from './admin/AdminLoginPage';
-import AdminDashboardPage from './admin/AdminDashboardPage';
-import AdminUploadDatesheetPage from './admin/AdminUploadDatesheetPage';
-import AdminManageDatesheetsPage from './admin/AdminManageDatesheetsPage';
-import AdminManageCoursesPage from './admin/AdminManageCoursesPage';
-import AdminManageSubjectsPage from './admin/AdminManageSubjectsPage';
-import AdminSessionsPage from './admin/AdminSessionsPage';
+const AdmitCardUploadPage = lazy(() => import('./pages/AdmitCardUploadPage'));
+const AdmitCardVerificationPage = lazy(() => import('./pages/AdmitCardVerificationPage'));
+const PersonalizedTimetablePage = lazy(() => import('./pages/PersonalizedTimetablePage'));
+const DatesheetLibraryPage = lazy(() => import('./pages/DatesheetLibraryPage'));
+const IndividualDatesheetPage = lazy(() => import('./pages/IndividualDatesheetPage'));
+const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage'));
+
+const AdminRoute = lazy(() => import('./admin/AdminRoute'));
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
+const AdminLoginPage = lazy(() => import('./admin/AdminLoginPage'));
+const AdminDashboardPage = lazy(() => import('./admin/AdminDashboardPage'));
+const AdminUploadDatesheetPage = lazy(() => import('./admin/AdminUploadDatesheetPage'));
+const AdminManageDatesheetsPage = lazy(() => import('./admin/AdminManageDatesheetsPage'));
+const AdminManageCoursesPage = lazy(() => import('./admin/AdminManageCoursesPage'));
+const AdminManageSubjectsPage = lazy(() => import('./admin/AdminManageSubjectsPage'));
+const AdminSessionsPage = lazy(() => import('./admin/AdminSessionsPage'));
+
+function RouteFallback() {
+  return <div className="min-h-[50dvh]" aria-busy="true" />;
+}
 
 function NotFoundPage() {
   return (
@@ -43,32 +48,34 @@ export default function App() {
   return (
     <AdminAuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/upload" element={<AdmitCardUploadPage />} />
-            <Route path="/verify" element={<AdmitCardVerificationPage />} />
-            <Route path="/timetable" element={<PersonalizedTimetablePage />} />
-            <Route path="/datesheets" element={<DatesheetLibraryPage />} />
-            <Route path="/datesheets/:id" element={<IndividualDatesheetPage />} />
-            <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-
-          <Route path="/admin" element={<AdminRoute />}>
-            <Route element={<AdminLayout />}>
-              <Route index element={<Navigate to="/admin/dashboard" replace />} />
-              <Route path="dashboard" element={<AdminDashboardPage />} />
-              <Route path="upload" element={<AdminUploadDatesheetPage />} />
-              <Route path="datesheets" element={<AdminManageDatesheetsPage />} />
-              <Route path="courses" element={<AdminManageCoursesPage />} />
-              <Route path="subjects" element={<AdminManageSubjectsPage />} />
-              <Route path="sessions" element={<AdminSessionsPage />} />
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/upload" element={<AdmitCardUploadPage />} />
+              <Route path="/verify" element={<AdmitCardVerificationPage />} />
+              <Route path="/timetable" element={<PersonalizedTimetablePage />} />
+              <Route path="/datesheets" element={<DatesheetLibraryPage />} />
+              <Route path="/datesheets/:id" element={<IndividualDatesheetPage />} />
+              <Route path="/search" element={<SearchResultsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Route>
-        </Routes>
+
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+
+            <Route path="/admin" element={<AdminRoute />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboardPage />} />
+                <Route path="upload" element={<AdminUploadDatesheetPage />} />
+                <Route path="datesheets" element={<AdminManageDatesheetsPage />} />
+                <Route path="courses" element={<AdminManageCoursesPage />} />
+                <Route path="subjects" element={<AdminManageSubjectsPage />} />
+                <Route path="sessions" element={<AdminSessionsPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AdminAuthProvider>
   );

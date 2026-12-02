@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Download, Eye, FileText, RefreshCw } from 'lucide-react';
 import NeoBadge from './NeoBadge';
 import { formatDate, getDatesheetApiPdfUrl } from '../utils/format';
 
-export default function DatesheetCard({ datesheet, accentClass = 'bg-white' }) {
+function DatesheetCard({ datesheet, accentClass = 'bg-white' }) {
   const courseName = datesheet.courseId?.courseName || 'Delhi University';
 
   return (
@@ -87,3 +88,5 @@ export default function DatesheetCard({ datesheet, accentClass = 'bg-white' }) {
     </article>
   );
 }
+
+export default memo(DatesheetCard);

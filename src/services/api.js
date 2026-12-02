@@ -41,12 +41,61 @@ api.interceptors.response.use(
   }
 );
 
+const PUBLIC_CACHE_TTL_MS = 60 * 1000;
+const MAX_CACHE_ENTRIES = 60;
+const responseCache = new Map();
+const inFlightRequests = new Map();
+
+function buildCacheKey(url, params) {
+  if (!params) return url;
+  const entries = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  if (entries.length === 0) return url;
+  return `${url}?${entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`;
+}
+
+function cachedGet(url, { params, ttlMs = PUBLIC_CACHE_TTL_MS } = {}) {
+  const key = buildCacheKey(url, params);
+  const now = Date.now();
+  const hit = responseCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return Promise.resolve(hit.data);
+  }
+
+  const existingFlight = inFlightRequests.get(key);
+  if (existingFlight) {
+    return existingFlight;
+  }
+
+  const reqPromise = api
+    .get(url, { params })
+    .then((res) => {
+      if (responseCache.size >= MAX_CACHE_ENTRIES) {
+        const oldestKey = responseCache.keys().next().value;
+        responseCache.delete(oldestKey);
+      }
+      responseCache.set(key, { data: res.data, expiresAt: Date.now() + ttlMs });
+      return res.data;
+    })
+    .finally(() => {
+      inFlightRequests.delete(key);
+    });
+
+  inFlightRequests.set(key, reqPromise);
+  return reqPromise;
+}
+
+export function clearPublicApiCache() {
+  responseCache.clear();
+}
+
 export const publicApi = {
-  getCourses: () => api.get('/courses').then((r) => r.data),
-  getSessions: () => api.get('/sessions').then((r) => r.data),
-  getDatesheets: (params) => api.get('/datesheets', { params }).then((r) => r.data),
-  getDatesheetById: (id) => api.get(`/datesheets/${id}`).then((r) => r.data),
-  searchExaminations: (params) => api.get('/examinations/search', { params }).then((r) => r.data),
+  getCourses: () => cachedGet('/courses', { ttlMs: 120 * 1000 }),
+  getSessions: () => cachedGet('/sessions', { ttlMs: 120 * 1000 }),
+  getDatesheets: (params) => cachedGet('/datesheets', { params, ttlMs: 45 * 1000 }),
+  getDatesheetById: (id) => cachedGet(`/datesheets/${id}`, { ttlMs: 60 * 1000 }),
+  searchExaminations: (params) => cachedGet('/examinations/search', { params, ttlMs: 45 * 1000 }),
   uploadAdmitCard: (formData, onUploadProgress) =>
     api
       .post('/admit-card/upload', formData, {
@@ -85,7 +134,10 @@ export const adminApi = {
         maxBodyLength: Infinity,
         maxContentLength: Infinity
       })
-      .then((r) => r.data),
+      .then((r) => {
+        clearPublicApiCache();
+        return r.data;
+      }),
   getDatesheets: (params) => api.get('/admin/datesheets', { params }).then((r) => r.data),
   getDatesheetById: (id) => api.get(`/admin/datesheets/${id}`).then((r) => r.data),
   updateDatesheet: (id, payload) => {
@@ -97,24 +149,70 @@ export const adminApi = {
         maxBodyLength: Infinity,
         maxContentLength: Infinity
       })
-      .then((r) => r.data);
+      .then((r) => {
+        clearPublicApiCache();
+        return r.data;
+      });
   },
   publishDatesheet: (id, status = 'published') =>
-    api.post(`/admin/datesheets/${id}/publish`, { status }).then((r) => r.data),
-  deleteDatesheet: (id) => api.delete(`/admin/datesheets/${id}`).then((r) => r.data),
+    api.post(`/admin/datesheets/${id}/publish`, { status }).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  deleteDatesheet: (id) =>
+    api.delete(`/admin/datesheets/${id}`).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
 
   getCourses: () => api.get('/admin/courses').then((r) => r.data),
-  createCourse: (payload) => api.post('/admin/courses', payload).then((r) => r.data),
-  updateCourse: (id, payload) => api.put(`/admin/courses/${id}`, payload).then((r) => r.data),
-  deleteCourse: (id) => api.delete(`/admin/courses/${id}`).then((r) => r.data),
+  createCourse: (payload) =>
+    api.post('/admin/courses', payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  updateCourse: (id, payload) =>
+    api.put(`/admin/courses/${id}`, payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  deleteCourse: (id) =>
+    api.delete(`/admin/courses/${id}`).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
 
   getSubjects: (params) => api.get('/admin/subjects', { params }).then((r) => r.data),
-  createSubject: (payload) => api.post('/admin/subjects', payload).then((r) => r.data),
-  updateSubject: (id, payload) => api.put(`/admin/subjects/${id}`, payload).then((r) => r.data),
-  deleteSubject: (id) => api.delete(`/admin/subjects/${id}`).then((r) => r.data),
+  createSubject: (payload) =>
+    api.post('/admin/subjects', payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  updateSubject: (id, payload) =>
+    api.put(`/admin/subjects/${id}`, payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  deleteSubject: (id) =>
+    api.delete(`/admin/subjects/${id}`).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
 
   getSessions: () => api.get('/admin/sessions').then((r) => r.data),
-  createSession: (payload) => api.post('/admin/sessions', payload).then((r) => r.data),
-  updateSession: (id, payload) => api.put(`/admin/sessions/${id}`, payload).then((r) => r.data),
-  deleteSession: (id) => api.delete(`/admin/sessions/${id}`).then((r) => r.data)
+  createSession: (payload) =>
+    api.post('/admin/sessions', payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  updateSession: (id, payload) =>
+    api.put(`/admin/sessions/${id}`, payload).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    }),
+  deleteSession: (id) =>
+    api.delete(`/admin/sessions/${id}`).then((r) => {
+      clearPublicApiCache();
+      return r.data;
+    })
 };
