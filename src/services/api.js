@@ -1,8 +1,13 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const DEFAULT_BACKEND_URL = 'https://duexamtrackbackend01.onrender.com';
 
-export const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
+const rawConfiguredUrl = (import.meta.env.VITE_API_URL || DEFAULT_BACKEND_URL)
+  .trim()
+  .replace(/\/+$/, '');
+
+export const BACKEND_ORIGIN = rawConfiguredUrl.replace(/\/api$/i, '');
+const API_BASE_URL = `${BACKEND_ORIGIN}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
