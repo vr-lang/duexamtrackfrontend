@@ -7,7 +7,8 @@ import {
   Clock,
   FileSpreadsheet,
   FileUp,
-  Layers
+  Layers,
+  ScanLine
 } from 'lucide-react';
 import { adminApi } from '../services/api';
 import { formatDate } from '../utils/format';
@@ -32,8 +33,8 @@ export default function AdminDashboardPage() {
     return (
       <div className="space-y-6">
         <div className="neo-card h-24 animate-pulse bg-white" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="neo-card h-28 animate-pulse bg-white" />
           ))}
         </div>
@@ -43,7 +44,16 @@ export default function AdminDashboardPage() {
 
   const stats = data?.stats || {};
   const statCards = [
-    { label: 'Total Datesheets', value: stats.totalDatesheets ?? 0, bg: 'bg-neo-yellow', icon: FileSpreadsheet },
+    {
+      label: 'Admit Cards Tested',
+      value: stats.totalAdmitCardsTested ?? 0,
+      bg: 'bg-neo-yellow',
+      icon: ScanLine,
+      subtext: `${stats.totalTimetablesGenerated ?? 0} timetable(s) generated${
+        stats.lastAdmitCardTestedAt ? ` • Last: ${formatDate(stats.lastAdmitCardTestedAt)}` : ''
+      }`
+    },
+    { label: 'Total Datesheets', value: stats.totalDatesheets ?? 0, bg: 'bg-white', icon: FileSpreadsheet },
     { label: 'Published Datesheets', value: stats.publishedDatesheets ?? 0, bg: 'bg-neo-green', icon: CheckCircle2 },
     { label: 'Total Courses', value: stats.totalCourses ?? 0, bg: 'bg-neo-purple', icon: Layers },
     { label: 'Total Subjects / Papers', value: stats.totalSubjects ?? 0, bg: 'bg-neo-blue', icon: BookOpen },
@@ -66,7 +76,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((card, idx) => {
           const Icon = card.icon;
           return (
@@ -77,6 +87,9 @@ export default function AdminDashboardPage() {
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="mt-3 font-display text-4xl font-bold">{card.value}</p>
+                {card.subtext && (
+                  <p className="mt-1.5 text-[11px] font-bold text-black/75">{card.subtext}</p>
+                )}
               </div>
             </ScrollReveal>
           );
