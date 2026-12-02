@@ -59,15 +59,62 @@ export default function PersonalizedTimetablePage() {
     setPdfError('');
     setDownloadingPdf(true);
     try {
-      const blob = await publicApi.generateTimetablePdf(matchRequest);
-      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const fallbackPapers = [
+        ...(timetable.matchedPapers || []),
+        ...(timetable.unmatchedPapers || [])
+      ].map((p) => ({
+        paperCode: p.paperCode,
+        paperName: p.subjectName || p.paperName || '',
+        semester: p.semester || null,
+        paperType: p.paperType || p.examinationType || ''
+      }));
+
+      const payload =
+        matchRequest && Array.isArray(matchRequest.papers) && matchRequest.papers.length > 0
+          ? matchRequest
+          : {
+              courseId: timetable.courseId || null,
+              semester: timetable.semester || '',
+              examinationSession: timetable.examinationSession || '',
+              studentCategory: timetable.studentCategory || '',
+              papers: fallbackPapers
+            };
+
+      const rawResponse = await publicApi.generateTimetablePdf(payload);
+      const pdfBlob =
+        rawResponse instanceof Blob
+          ? rawResponse
+          : new Blob([rawResponse], { type: 'application/pdf' });
+
+      if (pdfBlob.size === 0) {
+        throw new Error('Server returned an empty PDF document.');
+      }
+
+      const header = await pdfBlob.slice(0, 5).text();
+      if (header !== '%PDF-') {
+        let parsedMessage = 'Generated file was not a valid PDF document.';
+        try {
+          const textBody = await pdfBlob.text();
+          const parsed = JSON.parse(textBody);
+          if (parsed?.message) parsedMessage = parsed.message;
+        } catch (_parseErr) {
+          // keep default message
+        }
+        throw new Error(parsedMessage);
+      }
+
+      const url = window.URL.createObjectURL(
+        pdfBlob.type === 'application/pdf'
+          ? pdfBlob
+          : new Blob([pdfBlob], { type: 'application/pdf' })
+      );
       const a = document.createElement('a');
       a.href = url;
       a.download = 'du-personalized-timetable.pdf';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      window.URL.revokeObjectURL(url);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1500);
     } catch (err) {
       setPdfError(extractErrorMessage(err, 'Could not download timetable PDF.'));
     } finally {
