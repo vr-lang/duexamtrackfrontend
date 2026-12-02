@@ -1,0 +1,459 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "DM Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, sans-serif;
+    background-color: #F2F1EC;
+    color: #000000;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Space Grotesk", "Noto Sans Devanagari", "Kohinoor Devanagari", system-ui, sans-serif;
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+  }
+}
+
+.bg-grid-paper {
+  position: relative;
+  background-color: #F2F1EC;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.neo-card {
+  border: 3px solid #000000;
+  box-shadow: 5px 5px 0px #000000;
+  border-radius: 2px;
+}
+
+.neo-card-sm {
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0px #000000;
+  border-radius: 2px;
+}
+
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0px #000000;
+  border-radius: 2px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  min-block-size: 44px;
+  padding: 0.625rem 1.25rem;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+}
+
+.neo-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #000000;
+}
+
+.neo-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.neo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.neo-input {
+  width: 100%;
+  border: 3px solid #000000;
+  background-color: #FFFFFF;
+  color: #000000;
+  padding: 0.625rem 0.875rem;
+  font-weight: 500;
+  border-radius: 2px;
+  min-block-size: 44px;
+}
+
+.neo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid #000000;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+}
+
+/* Native accessible skip link */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 3px solid #000000;
+  box-shadow: 8px 8px 0px #000000;
+  background-color: #F2F1EC;
+  padding: 0;
+  max-inline-size: min(94vw, 760px);
+  max-block-size: 90dvh;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Custom styled native <progress> */
+progress.neo-progress {
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  border: 3px solid #000000;
+  background: #FFFFFF;
+  border-radius: 2px;
+  overflow: clip;
+  container-type: inline-size;
+  --progress-bar-indeterminate-size: 35%;
+  --progress-bar-indeterminate-animation-duration: 1.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.neo-progress {
+    --progress-bar-indeterminate-animation-duration: 8s;
+  }
+}
+
+progress.neo-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.neo-progress::-webkit-progress-value {
+  background: #FFD426;
+  border-right: 3px solid #000000;
+  transition: inline-size 0.25s ease;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.neo-progress::-moz-progress-bar {
+  background: #FFD426;
+  border-right: 3px solid #000000;
+  transition: inline-size 0.25s ease;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.neo-progress:indeterminate {
+  --progress-bar-animation: progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+
+@keyframes progress-bar-indeterminate {
+  from, to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body, .bg-grid-paper {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+  .neo-card, .neo-card-sm {
+    box-shadow: none !important;
+  }
+}
+
+/* ===========================
+   Cursor Box Color & Lift
+   =========================== */
+.neo-box-hover {
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neo-box-hover:hover {
+    background-color: var(--neo-hover-bg, #FFF4B8);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0px #000000;
+  }
+}
+
+.neo-box-hover:focus-within {
+  background-color: var(--neo-hover-bg, #FFF4B8);
+}
+
+.neo-row-hover {
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neo-row-hover:hover {
+    background-color: #FFF3B0 !important;
+  }
+}
+
+/* ===========================
+   Scroll Progress Bar & Reveals
+   =========================== */
+.neo-scroll-progress {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .neo-scroll-progress {
+      display: block;
+      height: 4px;
+      width: 100%;
+      background-color: #FFD426;
+      border-top: 2px solid #000000;
+      transform-origin: left center;
+      scale: 0 1;
+      animation: neo-scroll-bar linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes neo-scroll-bar {
+      from { scale: 0 1; }
+      to { scale: 1 1; }
+    }
+  }
+
+  /* Above-the-fold crisp entrance */
+  @keyframes neo-hero-slide {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .neo-hero-enter {
+    animation: neo-hero-slide 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+
+  /* Native Scroll-Driven View Timeline reveals */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes neo-view-up {
+      from {
+        opacity: 0;
+        translate: 0 28px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes neo-view-left {
+      from {
+        opacity: 0;
+        translate: -24px 0;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes neo-view-right {
+      from {
+        opacity: 0;
+        translate: 24px 0;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    @keyframes neo-view-pop {
+      from {
+        opacity: 0;
+        scale: 0.94;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+      }
+    }
+
+    .neo-scroll-reveal.neo-reveal-up {
+      animation: neo-view-up auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    .neo-scroll-reveal.neo-reveal-left {
+      animation: neo-view-left auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    .neo-scroll-reveal.neo-reveal-right {
+      animation: neo-view-right auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+
+    .neo-scroll-reveal.neo-reveal-pop {
+      animation: neo-view-pop auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+
+  /* IntersectionObserver Fallback states */
+  .neo-scroll-reveal.neo-io-pending {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  .neo-scroll-reveal.neo-reveal-left.neo-io-pending {
+    translate: -22px 0;
+  }
+
+  .neo-scroll-reveal.neo-reveal-right.neo-io-pending {
+    translate: 22px 0;
+  }
+
+  .neo-scroll-reveal.neo-reveal-pop.neo-io-pending {
+    scale: 0.95;
+  }
+
+  .neo-scroll-reveal.neo-io-shown {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      translate 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      scale 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+}
+
+/* ===========================
+   Container-Adaptive Responsive Tables
+   =========================== */
+.neo-table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+@container (width < 640px) {
+  .neo-table-wrap {
+    border-width: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow-x: visible;
+  }
+
+  .neo-responsive-table,
+  .neo-responsive-table tbody,
+  .neo-responsive-table tr {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .neo-responsive-table thead {
+    display: none;
+  }
+
+  .neo-responsive-table tbody tr {
+    border: 3px solid #000000 !important;
+    box-shadow: 4px 4px 0px #000000;
+    margin-block-end: 1rem;
+    border-radius: 2px;
+  }
+
+  .neo-responsive-table tbody tr:last-child {
+    margin-block-end: 0;
+    border-bottom: 3px solid #000000 !important;
+  }
+
+  .neo-responsive-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    align-items: start;
+    border-right: 0 !important;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.16);
+    padding: 0.65rem 0.85rem !important;
+    text-align: left;
+  }
+
+  .neo-responsive-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .neo-responsive-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(0, 0, 0, 0.7);
+    padding-block-start: 0.125rem;
+  }
+
+  .neo-responsive-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+  }
+}
